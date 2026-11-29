@@ -52,6 +52,9 @@ namespace HyperLiquid.Net
                     if (msg.StartsWith("Order was never placed, already canceled, or filled"))
                         return new ErrorInfo(ErrorType.UnknownOrder, false, "Order was not found or in incorrect state", code);
 
+                    if (msg.Equals("unknownOid"))
+                        return new ErrorInfo(ErrorType.UnknownOrder, false, "Order not found", code);
+
                     return new ErrorInfo(ErrorType.Unknown, false, msg, code);
                 }),
                 new ErrorEvaluator("Subscription", (code, msg) => {
