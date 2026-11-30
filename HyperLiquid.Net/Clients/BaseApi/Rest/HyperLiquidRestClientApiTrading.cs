@@ -237,7 +237,7 @@ namespace HyperLiquid.Net.Clients.BaseApi
                 return HttpResult.Fail<HyperLiquidOrderStatus>(result);
 
             if (result.Data.Status != "order")
-                return HttpResult.Fail<HyperLiquidOrderStatus>(result, new ServerError(new ErrorInfo(ErrorType.Unknown, result.Data.Status)));
+                return HttpResult.Fail<HyperLiquidOrderStatus>(result, new ServerError(_baseClient.GetErrorInfo("Order", result.Data.Status)));
 
             if (HyperLiquidUtils.ExchangeSymbolIsSpotSymbol(result.Data.Order!.Order.ExchangeSymbol))
             {
