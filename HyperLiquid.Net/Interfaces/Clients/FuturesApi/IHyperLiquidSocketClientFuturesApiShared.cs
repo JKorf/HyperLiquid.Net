@@ -35,7 +35,8 @@ namespace HyperLiquid.Net.Interfaces.Clients.FuturesApi
         ISubscribePositionsSocket,
         ISubscribeBookTickerSocket,
         IPlaceFuturesOrderSocket,
-        ICancelFuturesOrderSocket
+        ICancelFuturesOrderSocket,
+        ISubscribeIncrementalOrderBookSocket
     {
     }
 }

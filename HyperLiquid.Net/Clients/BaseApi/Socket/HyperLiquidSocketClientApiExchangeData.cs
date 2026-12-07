@@ -249,6 +249,55 @@ namespace HyperLiquid.Net.Clients.BaseApi
         }
 
         /// <inheritdoc />
+        public async Task<WebSocketResult<UpdateSubscription>> SubscribeToIncrementalOrderBookUpdatesAsync(
+            string symbol,
+            Action<DataEvent<HyperLiquidOrderBookUpdate>> onMessage,
+            int? nSigFigs = null,
+            int? mantissa = null,
+            CancellationToken ct = default)
+        {
+            var coin = symbol;
+            if (HyperLiquidUtils.SymbolIsExchangeSpotSymbol(coin))
+            {
+                // Spot symbol
+                var spotName = await HyperLiquidUtils.GetExchangeNameFromSymbolNameAsync(_baseClient.BaseClient, symbol).ConfigureAwait(false);
+                if (!spotName.Success)
+                    return WebSocketResult.Fail<UpdateSubscription>(_baseClient.Exchange, spotName.Error);
+
+                coin = spotName.Data;
+            }
+
+            var internalHandler = new Action<DateTime, string?, int, HyperLiquidSocketUpdate<HyperLiquidOrderBookUpdate>>((receiveTime, originalData, invocation, data) =>
+            {
+                var time = data.Data.SnapshotUpdate?.Timestamp ?? data.Data.DeltaUpdate!.Timestamp;
+                _baseClient.UpdateTimeOffset(time);
+
+                if (data.Data.SnapshotUpdate != null)
+                    data.Data.SnapshotUpdate.Symbol = symbol;
+                else
+                    data.Data.DeltaUpdate!.Symbol = symbol;
+                onMessage(
+                    new DataEvent<HyperLiquidOrderBookUpdate>(HyperLiquidExchange.ExchangeName, data.Data, receiveTime, originalData)
+                        .WithUpdateType(data.Data.SnapshotUpdate != null ? SocketUpdateType.Snapshot : SocketUpdateType.Update)
+                        .WithSymbol(symbol)
+                        .WithStreamId(data.Channel)
+                        .WithDataTimestamp(time, _baseClient.GetTimeOffset())
+                    );
+            });
+
+            var parameters = new Dictionary<string, object>
+            {
+                { "c", coin }
+            };
+
+            parameters.AddOptionalParameter("s", nSigFigs);
+            parameters.AddOptionalParameter("m", mantissa);
+
+            var subscription = new HyperLiquidSubscription<HyperLiquidOrderBookUpdate>(_logger, _baseClient, "l2", coin, parameters, internalHandler, false);
+            return await _baseClient.SubscribeInternalAsync(subscription, ct).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
         public async Task<WebSocketResult<UpdateSubscription>> SubscribeToTradeUpdatesAsync(string symbol, Action<DataEvent<HyperLiquidTrade[]>> onMessage, CancellationToken ct = default)
         {
             var coin = symbol;

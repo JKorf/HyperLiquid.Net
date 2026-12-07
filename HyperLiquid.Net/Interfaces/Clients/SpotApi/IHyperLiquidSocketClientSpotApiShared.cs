@@ -33,7 +33,8 @@ namespace HyperLiquid.Net.Interfaces.Clients.SpotApi
         ISubscribeBookTickerSocket,
         ISubscribeUserTradesSocket,
         IPlaceSpotOrderSocket,
-        ICancelSpotOrderSocket
+        ICancelSpotOrderSocket,
+        ISubscribeIncrementalOrderBookSocket
     {
     }
 }

@@ -25,15 +25,18 @@ namespace HyperLiquid.Net.Clients.MessageHandlers
             {
                 x.Data.Subscription.TryGetValue("type", out var type);
                 x.Data.Subscription.TryGetValue("coin", out var coin);
+                x.Data.Subscription.TryGetValue("c", out var coinShort);
                 x.Data.Subscription.TryGetValue("interval", out var interval);
                 x.Data.Subscription.TryGetValue("user", out var user);
                 x.Data.Subscription.TryGetValue("nSigFigs", out var nSigFigs);
+                x.Data.Subscription.TryGetValue("s", out var nSigFigsShort);
                 x.Data.Subscription.TryGetValue("mantissa", out var mantissa);
+                x.Data.Subscription.TryGetValue("m", out var mantissaShort);
                 x.Data.Subscription.TryGetValue("dex", out var dex);
                 x.Data.Subscription.TryGetValue("fast", out var fast);
                 if (fast is JsonElement fastValue && fastValue.ValueKind == JsonValueKind.False)
                     fast = null;
-                return type?.ToString() + coin?.ToString() + interval?.ToString() + user?.ToString() + nSigFigs + mantissa + dex + fast;
+                return type?.ToString() + coin?.ToString() + coinShort?.ToString() + interval?.ToString() + user?.ToString() + nSigFigs + nSigFigsShort + mantissa + mantissaShort + dex + fast;
             });
             AddTopicMapping<HyperLiquidSocketUpdate<string>>(x =>
             {
@@ -62,13 +65,15 @@ namespace HyperLiquid.Net.Clients.MessageHandlers
 
                 var type = jsonDoc.RootElement.GetProperty("type").GetString();
                 var coin = jsonDoc.RootElement.TryGetProperty("coin", out var coinProp) ? coinProp.GetString() : null;
+                var coinShort = jsonDoc.RootElement.TryGetProperty("c", out var coinShortProp) ? coinShortProp.GetString() : null;
                 var interval = jsonDoc.RootElement.TryGetProperty("interval", out var intervalProp) ? intervalProp.GetString() : null;
                 var user = jsonDoc.RootElement.TryGetProperty("user", out var userProp) ? userProp.GetString() : null;
-                return type?.ToString() + coin?.ToString() + interval?.ToString() + user?.ToString();
+                return type?.ToString() + coin?.ToString() + coinShort?.ToString() + interval?.ToString() + user?.ToString();
             });
 
             AddTopicMapping<HyperLiquidSocketUpdate<HyperLiquidKline>>(x => x.Data.Symbol + x.Data.Interval);
             AddTopicMapping<HyperLiquidSocketUpdate<HyperLiquidOrderBook>>(x => x.Data.Symbol);
+            AddTopicMapping<HyperLiquidSocketUpdate<HyperLiquidOrderBookUpdate>>(x => x.Data.SnapshotUpdate?.Symbol ?? x.Data.DeltaUpdate!.Symbol);
             AddTopicMapping<HyperLiquidSocketUpdate<HyperLiquidTrade[]>>(x => x.Data.First().Symbol);
             AddTopicMapping<HyperLiquidSocketUpdate<HyperLiquidFuturesTickerUpdate>>(x => x.Data.Symbol);
             AddTopicMapping<HyperLiquidSocketUpdate<HyperLiquidFuturesUserSymbolUpdate>>(x => x.Data.Symbol);

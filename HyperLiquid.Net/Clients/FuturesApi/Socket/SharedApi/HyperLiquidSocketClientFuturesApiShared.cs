@@ -44,7 +44,8 @@ namespace HyperLiquid.Net.Clients.FuturesApi
                 SubscribePositionOptions,
                 SubscribeBookTickerOptions,
                 PlaceFuturesOrderOptions,
-                CancelFuturesOrderOptions
+                CancelFuturesOrderOptions,
+                SubscribeIncrementalOrderBookOptions
                 );
         }
 

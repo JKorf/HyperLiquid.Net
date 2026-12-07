@@ -43,7 +43,8 @@ namespace HyperLiquid.Net.Clients.SpotApi
                 SubscribeBalanceOptions,
                 SubscribeBookTickerOptions,
                 PlaceSpotOrderOptions,
-                CancelSpotOrderOptions
+                CancelSpotOrderOptions,
+                SubscribeIncrementalOrderBookOptions
                 );
         }
 

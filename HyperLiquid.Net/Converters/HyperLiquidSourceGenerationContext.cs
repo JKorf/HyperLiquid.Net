@@ -33,11 +33,13 @@ namespace HyperLiquid.Net.Converters
     [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidSocketResponse<HyperLiquidSettledOutcome>>))]
     [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidSocketResponse<HyperLiquidQuestionsAndOutcomesInfo>>))]
     [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidOutcomeUpdate[]>))]
+    [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidOutcomeUpdate[]>))]
 
     [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidOpenOrderUpdate>))]
     [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidPositionUpdate>))]
     [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidAllDexPositionUpdate>))]
-    [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidBalanceUpdate>))]
+    [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidOrderBookUpdate>))]
+    [JsonSerializable(typeof(HyperLiquidOrderBookUpdateLevel[]))]
 
     [JsonSerializable(typeof(HyperLiquidRequest))]
     [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidSocketResponse<Dictionary<string, decimal>>>))]
