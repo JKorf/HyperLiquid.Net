@@ -245,6 +245,12 @@ Make a one time donation in a crypto currency of your choice. If you prefer to d
 Alternatively, sponsor me on Github using [Github Sponsors](https://github.com/sponsors/JKorf). 
 
 ## Release notes
+* Version 5.13.0 - 08 Dec 2026
+    * Updated CryptoExchange.Net to v13.6.0
+    * Added socket SubscribeToIncrementalOrderBookUpdatesAsync stream
+    * Added Shared API SubscribeIncrementalOrderBookOptions implementations
+    * Added HyperLiquidClientOrderBookFactory and IClientOrderBookFactory DI service
+
 * Version 5.12.0 - 27 Nov 2026
     * Updated CryptoExchange.Net to v13.4.0
     * Fixed market orders using incorrect price decimal places for builder deployed perps orders
