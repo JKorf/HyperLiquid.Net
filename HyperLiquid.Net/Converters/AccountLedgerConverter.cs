@@ -54,16 +54,39 @@ namespace HyperLiquid.Net.Converters
         {
             writer.WriteStartArray();
             foreach (var item in value.Withdrawals)
-                JsonSerializer.Serialize(writer, item, (JsonTypeInfo<HyperLiquidUserLedger<HyperLiquidWithdrawal>>)options.GetTypeInfo(typeof(HyperLiquidUserLedger<HyperLiquidWithdrawal>)));
+                WriteItem(writer, item, "withdraw", options);
             foreach (var item in value.Deposits)
-                JsonSerializer.Serialize(writer, item, (JsonTypeInfo<HyperLiquidUserLedger<HyperLiquidDeposit>>)options.GetTypeInfo(typeof(HyperLiquidUserLedger<HyperLiquidDeposit>)));
+                WriteItem(writer, item, "deposit", options);
             foreach (var item in value.Liquidations)
-                JsonSerializer.Serialize(writer, item, (JsonTypeInfo<HyperLiquidUserLedger<HyperLiquidLiquidation>>)options.GetTypeInfo(typeof(HyperLiquidUserLedger<HyperLiquidLiquidation>)));
+                WriteItem(writer, item, "liquidation", options);
             foreach (var item in value.SpotTransfers)
-                JsonSerializer.Serialize(writer, item, (JsonTypeInfo<HyperLiquidUserLedger<HyperLiquidSpotTransfer>>)options.GetTypeInfo(typeof(HyperLiquidUserLedger<HyperLiquidSpotTransfer>)));
+                WriteItem(writer, item, "spotTransfer", options);
             foreach (var item in value.InternalTransfer)
-                JsonSerializer.Serialize(writer, item, (JsonTypeInfo<HyperLiquidUserLedger<HyperLiquidSpotTransfer>>)options.GetTypeInfo(typeof(HyperLiquidUserLedger<HyperLiquidSpotTransfer>)));
+                WriteItem(writer, item, "accountClassTransfer", options);
             writer.WriteEndArray();
+        }
+
+        private static void WriteItem<T>(Utf8JsonWriter writer, HyperLiquidUserLedger<T> item, string type, JsonSerializerOptions options)
+        {
+            // Serialize the entry, then write it back with the delta type added so the result can be read again by this converter
+            var element = JsonSerializer.SerializeToElement(item, (JsonTypeInfo<HyperLiquidUserLedger<T>>)options.GetTypeInfo(typeof(HyperLiquidUserLedger<T>)));
+            writer.WriteStartObject();
+            foreach (var property in element.EnumerateObject())
+            {
+                if (!property.NameEquals("delta"))
+                {
+                    property.WriteTo(writer);
+                    continue;
+                }
+
+                writer.WritePropertyName(property.Name);
+                writer.WriteStartObject();
+                writer.WriteString("type", type);
+                foreach (var deltaProperty in property.Value.EnumerateObject())
+                    deltaProperty.WriteTo(writer);
+                writer.WriteEndObject();
+            }
+            writer.WriteEndObject();
         }
     }
 }
