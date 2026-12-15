@@ -108,6 +108,7 @@ namespace HyperLiquid.Net.Interfaces.Clients.BaseApi
         /// Endpoint:<br />
         /// WS /ws (type: l2)
         /// </para>
+        /// </summary>
         /// <param name="symbol">Symbol name, for example "HYPE/USDC" for spot, or "ETH" for futures</param>
         /// <param name="onMessage">The data handler</param>
         /// <param name="nSigFigs">Number of significant figures to use for price, if not provided will use the default from the options</param>
