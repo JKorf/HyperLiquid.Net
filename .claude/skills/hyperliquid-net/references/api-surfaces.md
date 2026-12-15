@@ -26,6 +26,7 @@ Account and trading interfaces inherit shared base operations: either API root c
 | Send spot asset | `client.SpotApi.Account.TransferSpotAsync(destinationAddress, asset, quantity)` |
 | Send USD | `client.SpotApi.Account.TransferUsdAsync(destinationAddress, quantity)` |
 | Withdraw USD | `client.SpotApi.Account.WithdrawAsync(destinationAddress, quantity)` |
+| Withdraw USD with a chosen nonce, to find the withdrawal in the account ledger | `client.SpotApi.Account.WithdrawAsync(destinationAddress, quantity, nonce)` |
 | Transfer between spot and futures | `client.SpotApi.Account.TransferInternalAsync(direction, quantity)` |
 | Get subaccounts | `client.SpotApi.Account.GetSubAccountsAsync()` |
 | Get extended subaccounts with spot balances and per-DEX futures state | `client.SpotApi.Account.GetSubAccounts2Async()` |
