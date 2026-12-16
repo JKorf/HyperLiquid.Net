@@ -15,7 +15,7 @@ namespace HyperLiquid.Net.Clients.FuturesApi
     /// </summary>
     internal partial class HyperLiquidSocketClientFuturesApi : HyperLiquidSocketClientApi, IHyperLiquidSocketClientFuturesApi
     {
-        private readonly HyperLiquidSocketClientFuturesSharedApi _sharedApi;
+        private readonly Lazy<HyperLiquidSocketClientFuturesSharedApi> _sharedApi;
 
         public IHyperLiquidSocketClientFuturesApiAccount Account { get; }
         public IHyperLiquidSocketClientFuturesApiExchangeData ExchangeData { get; }
@@ -33,13 +33,13 @@ namespace HyperLiquid.Net.Clients.FuturesApi
             ExchangeData = new HyperLiquidSocketClientFuturesApiExchangeData(_logger, this);
             Trading = new HyperLiquidSocketClientFuturesApiTrading(_logger, this);
 
-            _sharedApi = new HyperLiquidSocketClientFuturesSharedApi(this);
+            _sharedApi = new(() => new HyperLiquidSocketClientFuturesSharedApi(this));
         }
         #endregion
 
         /// <inheritdoc />
-        public IHyperLiquidSocketClientFuturesApiShared SharedClient => _sharedApi;
+        public IHyperLiquidSocketClientFuturesApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IHyperLiquidSocketClientFuturesSharedApi SharedApi => _sharedApi;
+        public IHyperLiquidSocketClientFuturesSharedApi SharedApi => _sharedApi.Value;
     }
 }

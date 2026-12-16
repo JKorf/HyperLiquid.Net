@@ -14,7 +14,7 @@ namespace HyperLiquid.Net.Clients.SpotApi
     internal partial class HyperLiquidRestClientSpotApi : HyperLiquidRestClientApi, IHyperLiquidRestClientSpotApi
     {
         #region fields 
-        private readonly HyperLiquidRestClientSpotSharedApi _sharedApi;
+        private readonly Lazy<HyperLiquidRestClientSpotSharedApi> _sharedApi;
         internal new HyperLiquidRestOptions ClientOptions => (HyperLiquidRestOptions)base.ClientOptions;
         #endregion
 
@@ -35,7 +35,7 @@ namespace HyperLiquid.Net.Clients.SpotApi
             ExchangeData = new HyperLiquidRestClientSpotApiExchangeData(_logger, this);
             Trading = new HyperLiquidRestClientSpotApiTrading(_logger, this);
 
-            _sharedApi = new HyperLiquidRestClientSpotSharedApi(this);
+            _sharedApi = new(() => new HyperLiquidRestClientSpotSharedApi(this));
         }
         #endregion
 
@@ -43,9 +43,9 @@ namespace HyperLiquid.Net.Clients.SpotApi
         protected override Task<HttpResult<DateTime>> GetServerTimestampAsync() => throw new NotImplementedException();
 
         /// <inheritdoc />
-        public IHyperLiquidRestClientSpotApiShared SharedClient => _sharedApi;
+        public IHyperLiquidRestClientSpotApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IHyperLiquidRestClientSpotSharedApi SharedApi => _sharedApi;
+        public IHyperLiquidRestClientSpotSharedApi SharedApi => _sharedApi.Value;
 
     }
 }

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using HyperLiquid.Net.Objects.Options;
 using HyperLiquid.Net.Clients.BaseApi;
 using HyperLiquid.Net.Interfaces.Clients.SpotApi;
+using System;
 
 namespace HyperLiquid.Net.Clients.SpotApi
 {
@@ -10,7 +11,7 @@ namespace HyperLiquid.Net.Clients.SpotApi
     /// </summary>
     internal partial class HyperLiquidSocketClientSpotApi : HyperLiquidSocketClientApi, IHyperLiquidSocketClientSpotApi
     {
-        private readonly HyperLiquidSocketClientSpotSharedApi _sharedApi;
+        private readonly Lazy<HyperLiquidSocketClientSpotSharedApi> _sharedApi;
         public IHyperLiquidSocketClientSpotApiAccount Account { get; }
         public IHyperLiquidSocketClientSpotApiExchangeData ExchangeData { get; }
         public IHyperLiquidSocketClientSpotApiTrading Trading { get; }
@@ -27,13 +28,13 @@ namespace HyperLiquid.Net.Clients.SpotApi
             ExchangeData = new HyperLiquidSocketClientSpotApiExchangeData(_logger, this);
             Trading = new HyperLiquidSocketClientSpotApiTrading(_logger, this);
 
-            _sharedApi = new HyperLiquidSocketClientSpotSharedApi(this);
+            _sharedApi = new(() => new HyperLiquidSocketClientSpotSharedApi(this));
         }
         #endregion
 
         /// <inheritdoc />
-        public IHyperLiquidSocketClientSpotApiShared SharedClient => _sharedApi;
+        public IHyperLiquidSocketClientSpotApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IHyperLiquidSocketClientSpotSharedApi SharedApi => _sharedApi;
+        public IHyperLiquidSocketClientSpotSharedApi SharedApi => _sharedApi.Value;
     }
 }
