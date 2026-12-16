@@ -115,6 +115,25 @@ namespace HyperLiquid.Net.Interfaces.Clients.BaseApi
             CancellationToken ct = default);
 
         /// <summary>
+        /// Initiate the withdrawal flow. After making this request, the L1 validators will sign and send the withdrawal request to the bridge contract. There is a $1 fee for withdrawing at the time of this writing and withdrawals take approximately 5 minutes to finalize.
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint#initiate-a-withdrawal-request" /><br />
+        /// Endpoint:<br />
+        /// POST /exchange (type: withdraw3)
+        /// </para>
+        /// </summary>
+        /// <param name="destinationAddress">["<c>destination</c>"] Address in 42-character hexadecimal format; e.g. 0x0000000000000000000000000000000000000000</param>
+        /// <param name="quantity">["<c>amount</c>"] Quantity of USD to send</param>
+        /// <param name="nonce">["<c>time</c>"] The nonce of the request: the current time in milliseconds since the Unix epoch. Pass it to identify the withdrawal afterwards, for example in the account ledger</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<QueryResult> WithdrawAsync(
+            string destinationAddress,
+            decimal quantity,
+            long nonce,
+            CancellationToken ct = default);
+
+        /// <summary>
         /// Approve an API wallet (also called an agent wallet) to act on this account. The approving signature must
         /// come from the account's master key. An unnamed agent replaces the previous unnamed one; a named agent is
         /// kept separately, and the name may carry an expiry as "name valid_until &lt;timestamp&gt;".

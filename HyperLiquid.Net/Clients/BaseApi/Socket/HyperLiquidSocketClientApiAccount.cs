@@ -194,9 +194,17 @@ namespace HyperLiquid.Net.Clients.BaseApi
         #region Withdraw
 
         /// <inheritdoc />
+        public Task<QueryResult> WithdrawAsync(
+            string destinationAddress,
+            decimal quantity,
+            CancellationToken ct = default)
+            => WithdrawAsync(destinationAddress, quantity, DateTimeConverter.ConvertToMilliseconds(DateTime.UtcNow).Value, ct);
+
+        /// <inheritdoc />
         public async Task<QueryResult> WithdrawAsync(
             string destinationAddress,
             decimal quantity,
+            long nonce,
             CancellationToken ct = default)
         {
             var parameters = new Parameters(HyperLiquidExchange._parameterSerializationSettings);
@@ -208,7 +216,7 @@ namespace HyperLiquid.Net.Clients.BaseApi
                 { "destination", destinationAddress },
             };
             actionParameters.Add("amount", quantity);
-            actionParameters.Add("time", DateTime.UtcNow);
+            actionParameters.Add("time", nonce);
             parameters.Add("action", actionParameters);
 
             return await _baseClient.QueryInternalAsync(
