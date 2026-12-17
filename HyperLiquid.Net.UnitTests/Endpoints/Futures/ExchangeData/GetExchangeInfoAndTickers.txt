@@ -1,6 +1,7 @@
 POST
 /info
 false
+BodyParams: {"type":"metaAndAssetCtxs","dex":"xyz"}
 [
 {
      "universe": [
