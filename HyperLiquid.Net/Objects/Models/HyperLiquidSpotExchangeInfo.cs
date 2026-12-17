@@ -150,7 +150,12 @@ namespace HyperLiquid.Net.Objects.Models
         /// ["<c>deployerTradingFeeShare</c>"] Deployer trading fee share
         /// </summary>
         [JsonPropertyName("deployerTradingFeeShare")]
-        public decimal DeployerTradingFeeShare { get; set; } 
+        public decimal DeployerTradingFeeShare { get; set; }
+        /// <summary>
+        /// ["<c>deployerLabel</c>"] Deployer label
+        /// </summary>
+        [JsonPropertyName("deployerLabel")]
+        public string? DeployerLabel { get; set; }
     }
 
     /// <summary>
