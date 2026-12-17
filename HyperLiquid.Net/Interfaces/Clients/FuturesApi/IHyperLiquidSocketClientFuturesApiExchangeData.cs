@@ -59,8 +59,9 @@ namespace HyperLiquid.Net.Interfaces.Clients.FuturesApi
         /// POST /info (type: metaAndAssetCtxs)
         /// </para>
         /// </summary>
+        /// <param name="dex">["<c>dex</c>"] DEX name, for example `xyz`, null for default Perp DEX</param>
         /// <param name="ct">Cancellation token</param>
-        Task<QueryResult<HyperLiquidFuturesExchangeInfoAndTickers>> GetExchangeInfoAndTickersAsync(CancellationToken ct = default);
+        Task<QueryResult<HyperLiquidFuturesExchangeInfoAndTickers>> GetExchangeInfoAndTickersAsync(string? dex = null, CancellationToken ct = default);
 
         /// <summary>
         /// Get funding rate history
