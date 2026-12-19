@@ -38,6 +38,7 @@ namespace HyperLiquid.Net.Converters
     [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidOpenOrderUpdate>))]
     [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidPositionUpdate>))]
     [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidAllDexPositionUpdate>))]
+    [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidBalanceUpdate>))]
     [JsonSerializable(typeof(HyperLiquidSocketUpdate<HyperLiquidOrderBookUpdate>))]
     [JsonSerializable(typeof(HyperLiquidOrderBookUpdateLevel[]))]
 
