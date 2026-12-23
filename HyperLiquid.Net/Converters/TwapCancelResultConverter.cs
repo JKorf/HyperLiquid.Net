@@ -11,7 +11,7 @@ namespace HyperLiquid.Net.Converters
         {
             if (reader.TokenType == JsonTokenType.StartObject)
             {
-                var error = JsonSerializer.Deserialize<ErrorMessage>(ref reader, (JsonTypeInfo<ErrorMessage>)options.GetTypeInfo(typeof(ErrorMessage)));
+                var error = JsonSerializer.Deserialize(ref reader, (JsonTypeInfo<CancelResultConverter.ErrorMessage>)options.GetTypeInfo(typeof(CancelResultConverter.ErrorMessage)));
                 return error!.Error;
             }
             else
@@ -23,12 +23,6 @@ namespace HyperLiquid.Net.Converters
         public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options)
         {
             writer.WriteStringValue(value);
-        }
-
-        internal class ErrorMessage
-        {
-            [JsonPropertyName("error")]
-            public string Error { get; set; } = string.Empty;
         }
     }
 }

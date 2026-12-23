@@ -23,7 +23,6 @@ namespace HyperLiquid.Net.Converters
     [JsonSerializable(typeof(HyperLiquidUserPortfolioData[]))]
     [JsonSerializable(typeof(HyperLiquidUserPortfolioHistory))]
     [JsonSerializable(typeof(HyperLiquidAnnotation))]
-    [JsonSerializable(typeof(TwapCancelResultConverter.ErrorMessage))]
 
     [JsonSerializable(typeof(Parameters))]
     [JsonSerializable(typeof(Parameters[]))]
