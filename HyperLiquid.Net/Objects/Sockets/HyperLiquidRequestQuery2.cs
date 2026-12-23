@@ -10,6 +10,7 @@ using HyperLiquid.Net.Objects.Models;
 using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace HyperLiquid.Net.Objects.Sockets
 {
@@ -107,11 +108,7 @@ namespace HyperLiquid.Net.Objects.Sockets
                 return CallResult<TResponse>.Fail(new ServerError(ErrorInfo.Unknown with { Message = errorMsg }), originalData);
             }
 
-#pragma warning disable IL2026 // Members annotated with 'RequiresUnreferencedCodeAttribute' require dynamic access otherwise can break functionality when trimming application code
-#pragma warning disable IL3050 // Calling members annotated with 'RequiresDynamicCodeAttribute' may break functionality when AOT compiling.
-            var response = payload.Response.Deserialize<TResponse>(HyperLiquidExchange._serializerContext);
-#pragma warning restore IL3050 // Calling members annotated with 'RequiresDynamicCodeAttribute' may break functionality when AOT compiling.
-#pragma warning restore IL2026 // Members annotated with 'RequiresUnreferencedCodeAttribute' require dynamic access otherwise can break functionality when trimming application code
+            var response = payload.Response.Deserialize<TResponse>((JsonTypeInfo<TResponse>)HyperLiquidExchange._serializerContext.GetTypeInfo(typeof(TResponse)));
             return CallResult<TResponse>.Ok(response!, originalData);
         }
     }

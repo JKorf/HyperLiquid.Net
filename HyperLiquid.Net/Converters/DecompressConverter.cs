@@ -18,12 +18,12 @@ namespace HyperLiquid.Net.Converters
                 return default!;
 
             var str = reader.GetString();
-            var base64Decoded = Convert.FromBase64String(str);
+            var base64Decoded = Convert.FromBase64String(str!);
             var decompressed = base64Decoded.Decompress();
             var valueReader = new Utf8JsonReader(decompressed);
             var document = JsonDocument.ParseValue(ref valueReader);
 
-            return document.Deserialize<T>(options);
+            return document.Deserialize<T>((JsonTypeInfo<T>)options.GetTypeInfo(typeof(T)))!;
         }
 
         public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)

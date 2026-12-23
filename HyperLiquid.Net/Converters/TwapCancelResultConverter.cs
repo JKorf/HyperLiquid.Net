@@ -25,7 +25,7 @@ namespace HyperLiquid.Net.Converters
             writer.WriteStringValue(value);
         }
 
-        class ErrorMessage
+        internal class ErrorMessage
         {
             [JsonPropertyName("error")]
             public string Error { get; set; } = string.Empty;
