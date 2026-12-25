@@ -1,0 +1,9 @@
+POST
+/info
+false
+{
+    "role": "agent",
+    "data": {
+        "user": "0xcccccccccccccccccccccccccccccccccccccccc"
+    }
+}

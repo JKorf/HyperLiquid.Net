@@ -55,6 +55,7 @@ namespace HyperLiquid.Net.UnitTests
             await tester.ValidateAsync(client => client.SpotApi.Account.GetSubAccountsAsync(), "GetSubAccounts");
             await tester.ValidateAsync(client => client.SpotApi.Account.GetSubAccounts2Async(), "GetSubAccounts2", ignoreProperties: ["dexToClearinghouseState", "tokenToPortfolioBorrowRatio", "tokenToPortfolioSupplyRatio", "tokenToAvailableAfterMaintenance"]);
             await tester.ValidateAsync(client => client.SpotApi.Account.GetExtraAgentsAsync(), "GetExtraAgents");
+            await tester.ValidateAsync(client => client.SpotApi.Account.GetUserRoleAsync(), "GetUserRole");
         }
 
         [Test]
