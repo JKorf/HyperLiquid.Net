@@ -160,6 +160,17 @@ namespace HyperLiquid.Net.Enums
         /// <summary>
         /// Waiting for trigger price to be reached before placing this order
         /// </summary>
-        WaitingTrigger
+        WaitingTrigger,
+
+        /// <summary>
+        /// ["<c>insufficientWeiCanceled</c>"] Canceled due to insufficient balance
+        /// </summary>
+        [Map("insufficientWeiCanceled")]
+        InsufficientWeiCanceled,
+        /// <summary>
+        /// ["<c>outcomeSettledCanceled</c>"] Canceled due to outcome being settled
+        /// </summary>
+        [Map("outcomeSettledCanceled")]
+        OutcomeSettledCanceled
     }
 }
