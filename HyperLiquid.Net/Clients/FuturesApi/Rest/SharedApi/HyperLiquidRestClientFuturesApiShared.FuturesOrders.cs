@@ -155,7 +155,7 @@ namespace HyperLiquid.Net.Clients.FuturesApi
             if (symbol != null)
                 data = data.Where(x => x.Symbol == symbol);
 
-            return HttpResult.Ok(orders, orders.Data.Select(x => new SharedFuturesOrder(
+            return HttpResult.Ok(orders, data.Select(x => new SharedFuturesOrder(
                 ExchangeSymbolCache.ParseSymbol(_topicId, _api.EnvironmentName, null, x.Symbol),
                 x.Symbol!,
                 x.OrderId.ToString(),

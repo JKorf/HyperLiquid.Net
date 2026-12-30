@@ -154,7 +154,7 @@ Use aggregate properties or inject a narrow capability for known operations. For
 
 ## Symbols, catalogs, and quantities
 
-Native spot symbols use `Base/Quote`, e.g. `HYPE/USDC`. Native perpetual symbols use the base name, e.g. `ETH`; preserve HIP-3 DEX prefixes from metadata. `HyperLiquidExchange.FormatSymbol` and `SharedSymbol` handle reusable spot/perpetual formatting. Shared adapters normalize aliases such as UBTC/UETH. Shared perpetual catalog names can use `ETH/USDC`, while native perpetual endpoints expect `ETH`; do not pass a Shared catalog name directly to native trading. Preserve DEX prefixes when mapping back to native symbols.
+Native spot symbols use `Base/Quote`, e.g. `HYPE/USDC`. Native perpetual symbols use the base name, e.g. `ETH`; preserve HIP-3 DEX prefixes from metadata. `HyperLiquidExchange.FormatSymbol` and `SharedSymbol` handle reusable spot/perpetual formatting. Shared adapters normalize aliases such as UBTC/UETH.
 
 Use `IGetSpotSymbolsRest.GetSpotSymbolsAsync(new GetSymbolsRequest())` or `IGetFuturesSymbolsRest.GetFuturesSymbolsAsync(new GetSymbolsRequest())` before reading `SpotSymbolCatalog` or `FuturesSymbolCatalog`. The futures symbols request accepts the optional `dex` exchange parameter; retrieve the unfiltered catalog when exploring all DEXes. Inspect request filters and catalog display names, base/quote asset types and subtypes: crypto, stablecoin, TradFi equity/commodity, and fiat classifications where populated. Resolve HIP-3 metadata and account/DEX abstraction for the selected market; do not assume every DEX uses the same collateral.
 
