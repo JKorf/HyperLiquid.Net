@@ -57,7 +57,7 @@ namespace HyperLiquid.Net.Clients.FuturesApi
 
             // Register both HYPE/USDC and HYPE as symbol names
             var symbolRegistrations = resultData
-                .Concat(resultData.Select(x => new SharedSpotSymbol(x.BaseAsset, "USDC", x.BaseAsset, true, TradingMode.PerpetualLinear))).ToArray();
+                .Concat(resultData.Select(x => new SharedSpotSymbol(x.BaseAsset, "USDC", x.BaseAsset, x.Trading, TradingMode.PerpetualLinear))).ToArray();
 
             ExchangeSymbolCache.UpdateSymbolInfo(_topicId, _api.EnvironmentName, dex, symbolRegistrations);
             return HttpResult.Ok(exchangeInfoResult, SharedUtils.ApplySymbolFilter(resultData, request));
@@ -72,7 +72,7 @@ namespace HyperLiquid.Net.Clients.FuturesApi
                 symbol.Name,
                 "USDC",
                 symbol.Name + "/USDC",
-                true)
+                !symbol.IsDelisted)
             {
                 MinTradeQuantity = 1m / (decimal)(Math.Pow(10, symbol.QuantityDecimals)),
                 MinNotionalValue = 10, // Order API returns error mentioning at least 10$ order value, but value isn't returned by symbol API
