@@ -55,11 +55,7 @@ namespace HyperLiquid.Net.Clients.FuturesApi
                .Select(x => ParseSymbol(x, annotationsResult.Data))
                .ToArray();
 
-            // Register both HYPE/USDC and HYPE as symbol names
-            var symbolRegistrations = resultData
-                .Concat(resultData.Select(x => new SharedSpotSymbol(x.BaseAsset, "USDC", x.BaseAsset, true, TradingMode.PerpetualLinear))).ToArray();
-
-            ExchangeSymbolCache.UpdateSymbolInfo(_topicId, _api.EnvironmentName, dex, symbolRegistrations);
+            ExchangeSymbolCache.UpdateSymbolInfo(_topicId, _api.EnvironmentName, dex, resultData);
             return HttpResult.Ok(exchangeInfoResult, SharedUtils.ApplySymbolFilter(resultData, request));
         }
 
@@ -71,7 +67,7 @@ namespace HyperLiquid.Net.Clients.FuturesApi
                 TradingMode.PerpetualLinear,
                 symbol.Name,
                 "USDC",
-                symbol.Name + "/USDC",
+                symbol.Name,
                 true)
             {
                 MinTradeQuantity = 1m / (decimal)(Math.Pow(10, symbol.QuantityDecimals)),
