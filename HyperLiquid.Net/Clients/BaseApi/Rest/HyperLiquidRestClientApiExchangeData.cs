@@ -80,6 +80,13 @@ namespace HyperLiquid.Net.Clients.BaseApi
             parameters.Add("mantissa", mantissa);
             var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "info", HyperLiquidExchange.RateLimiter.HyperLiquidRest, 2, false);
             var result = await _baseClient.SendAsync<HyperLiquidOrderBook>(request, parameters, ct).ConfigureAwait(false);
+            // Returned for a symbol that doesn't exist or an invalid parameter
+            if ((result.ResponseStatusCode == (HttpStatusCode)500 || result.ResponseStatusCode == (HttpStatusCode)422) && result.Error?.ErrorType == ErrorType.Unknown)
+                return HttpResult.Fail<HyperLiquidOrderBook>(result, new ServerError(new ErrorInfo(ErrorType.UnknownSymbol, "Symbol not found")));
+
+            if (!result.Success)
+                return result;
+
             if (result.Data == null)
                 return HttpResult.Fail<HyperLiquidOrderBook>(result, new ServerError(new ErrorInfo(ErrorType.UnknownSymbol, "Symbol not found")));
             
