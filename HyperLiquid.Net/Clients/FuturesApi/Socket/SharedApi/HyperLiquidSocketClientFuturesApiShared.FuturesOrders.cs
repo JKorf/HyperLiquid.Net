@@ -92,7 +92,9 @@ namespace HyperLiquid.Net.Clients.FuturesApi
                 || status == Enums.OrderStatus.RejectedBadTriggerPrice
                 || status == Enums.OrderStatus.RejectedNoLiquidity
                 || status == Enums.OrderStatus.RejectedOracle
-                || status == Enums.OrderStatus.RejectedPerpMaxPosition)
+                || status == Enums.OrderStatus.RejectedPerpMaxPosition
+                || status == Enums.OrderStatus.InsufficientWeiCanceled
+                || status == Enums.OrderStatus.OutcomeSettledCanceled)
             {
                 return SharedOrderStatus.Canceled;
             }
