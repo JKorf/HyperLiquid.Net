@@ -68,7 +68,7 @@ namespace HyperLiquid.Net.Clients.FuturesApi
                 symbol.Name,
                 "USDC",
                 symbol.Name,
-                true)
+                !symbol.IsDelisted)
             {
                 MinTradeQuantity = 1m / (decimal)(Math.Pow(10, symbol.QuantityDecimals)),
                 MinNotionalValue = 10, // Order API returns error mentioning at least 10$ order value, but value isn't returned by symbol API
