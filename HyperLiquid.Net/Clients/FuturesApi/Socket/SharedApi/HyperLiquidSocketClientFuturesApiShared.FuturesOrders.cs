@@ -41,7 +41,7 @@ namespace HyperLiquid.Net.Clients.FuturesApi
                             ExchangeSymbolCache.ParseSymbol(_topicId, _api.EnvironmentName, null, x.Order.Symbol!),
                             x.Order.Symbol!,
                             x.Order.OrderId.ToString(),
-                            x.Order.OrderType == Enums.OrderType.Limit || x.Order.OrderType == Enums.OrderType.Limit ? SharedOrderType.Limit : x.Order.OrderType == Enums.OrderType.Market ? SharedOrderType.Market : SharedOrderType.Other,
+                            ParseOrderType(x.Order.OrderType),
                             x.Order.OrderSide == Enums.OrderSide.Buy ? SharedOrderSide.Buy : SharedOrderSide.Sell,
                             ParseOrderStatus(x.Status),
                             x.Order.Timestamp)
@@ -63,6 +63,14 @@ namespace HyperLiquid.Net.Clients.FuturesApi
         }
 
         #endregion
+
+        private SharedOrderType ParseOrderType(Enums.OrderType type)
+        {
+            if (type == Enums.OrderType.Market || type == Enums.OrderType.StopMarket || type == Enums.OrderType.TakeProfitMarket) return SharedOrderType.Market;
+            if (type == Enums.OrderType.Limit || type == Enums.OrderType.StopLimit || type == Enums.OrderType.TakeProfit) return SharedOrderType.Limit;
+
+            return SharedOrderType.Other;
+        }
 
         private SharedOrderStatus ParseOrderStatus(Enums.OrderStatus status)
         {

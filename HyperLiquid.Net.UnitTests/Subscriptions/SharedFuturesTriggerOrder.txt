@@ -1,0 +1,26 @@
+> {"subscription":{"type":"orderUpdates","user":"0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"},"method":"subscribe"}
+< {"channel":"subscriptionResponse","data":{"method":"subscribe","subscription":{"type":"orderUpdates","user":"0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"}}}
+= 
+{
+	"channel":"orderUpdates",
+	"data":
+	[
+		{
+			"order":
+			{
+				"coin":"ETH",
+				"side":"A",
+				"limitPx":"2900.0",
+				"sz":"0.5",
+				"oid":2,
+				"timestamp":1764843090519,
+				"origSz":"0.5",
+				"orderType":"Stop Market",
+				"triggerPx":"3000.0",
+				"isTrigger":true
+			},
+			"status":"open",
+			"statusTimestamp":1764843090519
+		}
+	]
+}
