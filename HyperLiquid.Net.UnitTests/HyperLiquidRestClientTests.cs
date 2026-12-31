@@ -187,6 +187,34 @@ namespace HyperLiquid.Net.UnitTests
             Assert.That(result.Data.Select(x => x.UpdateTime), Is.EqualTo(new DateTime?[] { DateTimeConverter.ParseFromDouble(expectedTimestamp) }));
         }
 
+        [TestCase(Enums.OrderType.StopMarket, true)]
+        [TestCase(Enums.OrderType.TakeProfitMarket, true)]
+        [TestCase(Enums.OrderType.StopLimit, false)]
+        [TestCase(Enums.OrderType.TakeProfit, false)]
+        public async Task PlaceTriggerOrderSendsIsMarketForMarketTriggerTypes(Enums.OrderType orderType, bool expectedIsMarket)
+        {
+            var handler = new RecordingHandler();
+            var client = CreateClientWithHandler(handler);
+
+            await client.FuturesApi.Trading.PlaceOrderAsync("ETH", Enums.OrderSide.Sell, orderType, 1, 3000, triggerPrice: 3000, tpSlType: Enums.TpSlType.TakeProfit);
+
+            Assert.That(handler.RequestBodies.Single(), Does.Contain($"\"isMarket\":{(expectedIsMarket ? "true" : "false")}"));
+        }
+
+        [TestCase(Enums.OrderType.StopMarket, true)]
+        [TestCase(Enums.OrderType.TakeProfitMarket, true)]
+        [TestCase(Enums.OrderType.StopLimit, false)]
+        [TestCase(Enums.OrderType.TakeProfit, false)]
+        public async Task EditTriggerOrderSendsIsMarketForMarketTriggerTypes(Enums.OrderType orderType, bool expectedIsMarket)
+        {
+            var handler = new RecordingHandler();
+            var client = CreateClientWithHandler(handler);
+
+            await client.FuturesApi.Trading.EditOrderAsync("ETH", 1, null, Enums.OrderSide.Sell, orderType, 1, 3000, triggerPrice: 3000, tpSlType: Enums.TpSlType.TakeProfit);
+
+            Assert.That(handler.RequestBodies.Single(), Does.Contain($"\"isMarket\":{(expectedIsMarket ? "true" : "false")}"));
+        }
+
         private const string _historicalOrdersResponse = """
             [
                 { "order": { "coin": "ETH", "side": "B", "limitPx": "3000", "sz": "0", "oid": 3, "timestamp": 3000, "triggerCondition": "N/A", "isTrigger": false, "triggerPx": "0.0", "children": [], "isPositionTpsl": false, "reduceOnly": false, "orderType": "Limit", "origSz": "1", "tif": "Gtc", "cloid": null }, "status": "filled", "statusTimestamp": 3000 },
@@ -203,6 +231,27 @@ namespace HyperLiquid.Net.UnitTests
                 Environment = HyperLiquidEnvironment.CreateCustom("UnitTest", "https://api.hyperliquid.xyz", "wss://api.hyperliquid.xyz"),
                 ApiCredentials = new HyperLiquidCredentials(new HyperLiquidCredential(EthKey.FromPrivateKey("0x0000000000000000000000000000000000000000000000000000000000000001")))
             }));
+        }
+
+        private static HyperLiquidRestClient CreateClientWithHandler(HttpMessageHandler handler)
+        {
+            return new HyperLiquidRestClient(new HttpClient(handler), null, Options.Create(new HyperLiquidRestOptions
+            {
+                AutoTimestamp = false,
+                Environment = HyperLiquidEnvironment.CreateCustom("UnitTest", "https://api.hyperliquid.xyz", "wss://api.hyperliquid.xyz"),
+                ApiCredentials = new HyperLiquidCredentials(new HyperLiquidCredential(EthKey.FromPrivateKey("0x0000000000000000000000000000000000000000000000000000000000000001")))
+            }));
+        }
+
+        private class RecordingHandler : HttpMessageHandler
+        {
+            public List<string> RequestBodies { get; } = new List<string>();
+
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                RequestBodies.Add(request.Content == null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken));
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"status\":\"ok\",\"response\":{\"type\":\"order\",\"data\":{\"statuses\":[{\"resting\":{\"oid\":1}}]}}}", Encoding.UTF8, "application/json") };
+            }
         }
 
         private class StaticResponseHandler(string response) : HttpMessageHandler
