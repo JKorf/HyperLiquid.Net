@@ -13,6 +13,15 @@ using NUnit.Framework;
 using System.Collections.Generic;
 using System.Net.Http;
 using CryptoExchange.Net.Web3;
+using CryptoExchange.Net.SharedApis;
+using HyperLiquid.Net.Objects.Options;
+using Microsoft.Extensions.Options;
+using System;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace HyperLiquid.Net.UnitTests
 {
@@ -163,6 +172,43 @@ namespace HyperLiquid.Net.UnitTests
             var unsupported = TestHelpers.ValidateUnsupportedCapabilities(new HyperLiquidSocketClient().FuturesApi.SharedApi);
 
             Assert.That(unsupported, Is.Empty);
+        }
+        [TestCase(DataDirection.Ascending, 1000L)]
+        [TestCase(DataDirection.Descending, 3000L)]
+        public async Task GetClosedFuturesOrdersAppliesLimitAfterSortingByDirection(DataDirection direction, long expectedTimestamp)
+        {
+            // historicalOrders returns the newest order first
+            var client = CreateClientWithResponse(_historicalOrdersResponse);
+            var symbol = new SharedSymbol(TradingMode.PerpetualLinear, "ETH", "USDC");
+
+            var result = await client.FuturesApi.SharedApi.GetClosedFuturesOrdersAsync(new GetClosedOrdersRequest(symbol, limit: 1, direction: direction), null, default);
+
+            Assert.That(result.Success, Is.True, result.Error?.ToString());
+            Assert.That(result.Data.Select(x => x.UpdateTime), Is.EqualTo(new DateTime?[] { DateTimeConverter.ParseFromDouble(expectedTimestamp) }));
+        }
+
+        private const string _historicalOrdersResponse = """
+            [
+                { "order": { "coin": "ETH", "side": "B", "limitPx": "3000", "sz": "0", "oid": 3, "timestamp": 3000, "triggerCondition": "N/A", "isTrigger": false, "triggerPx": "0.0", "children": [], "isPositionTpsl": false, "reduceOnly": false, "orderType": "Limit", "origSz": "1", "tif": "Gtc", "cloid": null }, "status": "filled", "statusTimestamp": 3000 },
+                { "order": { "coin": "ETH", "side": "B", "limitPx": "3000", "sz": "0", "oid": 2, "timestamp": 2000, "triggerCondition": "N/A", "isTrigger": false, "triggerPx": "0.0", "children": [], "isPositionTpsl": false, "reduceOnly": false, "orderType": "Limit", "origSz": "1", "tif": "Gtc", "cloid": null }, "status": "filled", "statusTimestamp": 2000 },
+                { "order": { "coin": "ETH", "side": "B", "limitPx": "3000", "sz": "0", "oid": 1, "timestamp": 1000, "triggerCondition": "N/A", "isTrigger": false, "triggerPx": "0.0", "children": [], "isPositionTpsl": false, "reduceOnly": false, "orderType": "Limit", "origSz": "1", "tif": "Gtc", "cloid": null }, "status": "filled", "statusTimestamp": 1000 }
+            ]
+            """;
+
+        private static HyperLiquidRestClient CreateClientWithResponse(string response)
+        {
+            return new HyperLiquidRestClient(new HttpClient(new StaticResponseHandler(response)), null, Options.Create(new HyperLiquidRestOptions
+            {
+                AutoTimestamp = false,
+                Environment = HyperLiquidEnvironment.CreateCustom("UnitTest", "https://api.hyperliquid.xyz", "wss://api.hyperliquid.xyz"),
+                ApiCredentials = new HyperLiquidCredentials(new HyperLiquidCredential(EthKey.FromPrivateKey("0x0000000000000000000000000000000000000000000000000000000000000001")))
+            }));
+        }
+
+        private class StaticResponseHandler(string response) : HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+                => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(response, Encoding.UTF8, "application/json") });
         }
     }
 }

@@ -206,10 +206,13 @@ namespace HyperLiquid.Net.Clients.FuturesApi
                                         x.Order.SymbolType == Enums.SymbolType.Futures
                                         && x.Order.Symbol == symbol
                                         && x.Status != Enums.OrderStatus.Open);
+
+            // Sort before applying the limit so it keeps the first orders in the requested direction
+            data = ExchangeHelpers.ApplyFilter(data, x => x.Timestamp, request.StartTime, request.EndTime, request.Direction ?? DataDirection.Descending);
             if (request.Limit != null)
                 data = data.Take(request.Limit.Value);
 
-            return HttpResult.Ok(orders, ExchangeHelpers.ApplyFilter(data, x => x.Timestamp, request.StartTime, request.EndTime, request.Direction ?? DataDirection.Descending)
+            return HttpResult.Ok(orders, data
                 .Select(x =>
                     new SharedFuturesOrder(
                         ExchangeSymbolCache.ParseSymbol(_topicId, _api.EnvironmentName, null, x.Order.Symbol!), 
