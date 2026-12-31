@@ -410,7 +410,7 @@ namespace HyperLiquid.Net.Clients.BaseApi
                     orderParameters.Add("s", order.Quantity.Normalize());
                     orderParameters.Add("r", order.ReduceOnly ?? false);
                     var triggerParameters = new Parameters(HyperLiquidExchange._parameterSerializationSettings);
-                    triggerParameters.Add("isMarket", order.OrderType == OrderType.StopMarket);
+                    triggerParameters.Add("isMarket", order.OrderType == OrderType.StopMarket || order.OrderType == OrderType.TakeProfitMarket);
                     triggerParameters.Add("triggerPx", order.TriggerPrice.Value.Normalize());
                     triggerParameters.Add("tpsl", order.TpSlType.Value);
                     orderTypeParameters.Add("trigger", triggerParameters);
@@ -748,7 +748,7 @@ namespace HyperLiquid.Net.Clients.BaseApi
                     throw new ArgumentNullException(nameof(tpSlType), "Stop order should have a TpSlType");
 
                 var triggerParameters = new Parameters(HyperLiquidExchange._parameterSerializationSettings);
-                triggerParameters.Add("isMarket", orderType == OrderType.StopMarket);
+                triggerParameters.Add("isMarket", orderType == OrderType.StopMarket || orderType == OrderType.TakeProfitMarket);
                 triggerParameters.Add("triggerPx", triggerPrice.Value.Normalize());
                 triggerParameters.Add("tpsl", tpSlType.Value);
                 orderTypeParameters.Add("trigger", triggerParameters);
@@ -832,7 +832,7 @@ namespace HyperLiquid.Net.Clients.BaseApi
                         throw new ArgumentNullException(nameof(order.TpSlType), "Stop order should have a TpSlType");
 
                     var triggerParameters = new Parameters(HyperLiquidExchange._parameterSerializationSettings);
-                    triggerParameters.Add("isMarket", order.OrderType == OrderType.StopMarket);
+                    triggerParameters.Add("isMarket", order.OrderType == OrderType.StopMarket || order.OrderType == OrderType.TakeProfitMarket);
                     triggerParameters.Add("triggerPx", order.TriggerPrice.Value.Normalize());
                     triggerParameters.Add("tpsl", order.TpSlType.Value);
                     orderTypeParameters.Add("trigger", triggerParameters);
