@@ -187,14 +187,12 @@ namespace HyperLiquid.Net.Clients.SpotApi
                         && x.Order.Symbol == symbol
                         && x.Status != Enums.OrderStatus.Open);
 
-                    if (direction == DataDirection.Ascending)
-                        data.OrderBy(x => x.Timestamp);
-                    if (direction == DataDirection.Descending)
-                        data.OrderByDescending(x => x.Timestamp);
+                    // Sort before applying the limit so it keeps the first orders in the requested direction
+                    data = ExchangeHelpers.ApplyFilter(data, x => x.Timestamp, request.StartTime, request.EndTime, direction);
                     if (request.Limit != null)
                         data = data.Take(request.Limit.Value);
 
-                    return HttpResult.Ok(orders, ExchangeHelpers.ApplyFilter(data, x => x.Timestamp, request.StartTime, request.EndTime, direction)
+                    return HttpResult.Ok(orders, data
                                 .Select(x =>
                                     new SharedSpotOrder(
                                         ExchangeSymbolCache.ParseSymbol(_topicId, _api.EnvironmentName, null, x.Order.Symbol),
