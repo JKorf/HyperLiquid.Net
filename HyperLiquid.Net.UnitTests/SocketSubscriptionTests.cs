@@ -1,5 +1,6 @@
 ﻿using CryptoExchange.Net.Authentication;
 using CryptoExchange.Net.Objects;
+using CryptoExchange.Net.SharedApis;
 using CryptoExchange.Net.Testing;
 using CryptoExchange.Net.Web3;
 using HyperLiquid.Net.Clients;
@@ -10,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace HyperLiquid.Net.UnitTests
@@ -57,6 +59,30 @@ namespace HyperLiquid.Net.UnitTests
             await tester.ValidateAsync<HyperLiquidOrderBook>((client, handler) => client.SpotApi.ExchangeData.SubscribeToOrderBookUpdatesAsync("HYPE", handler, fast: true), "OrderBookFast");
             await tester.ValidateAsync<HyperLiquidOrderStatus[]>((client, handler) => client.SpotApi.Trading.SubscribeToOrderUpdatesAsync(null, handler), "Order");
             await tester.ValidateAsync<HyperLiquidUserTrade[]>((client, handler) => client.SpotApi.Account.SubscribeToUserEventUpdatesAsync(null, handler), "UserEventTrade", nestedJsonProperty: "data.fills");
+        }
+        [Test]
+        public async Task ValidateSharedFuturesOrderUpdatesMapTriggerOrderTypes()
+        {
+            var client = new HyperLiquidSocketClient(Options.Create(new HyperLiquidSocketOptions
+            {
+                OutputOriginalData = true,
+                Environment = HyperLiquidEnvironment.CreateCustom("UnitTest", "https://api.hyperliquid.xyz", "wss://api.hyperliquid.xyz"),
+                ApiCredentials = new HyperLiquidCredentials(new HyperLiquidCredential(EthKey.FromPrivateKey("0x0000000000000000000000000000000000000000000000000000000000000001")))
+            }), new LoggerFactory());
+            var tester = new SocketSubscriptionValidator<HyperLiquidSocketClient>(client, "Subscriptions", "wss://api.hyperliquid.xyz", "data");
+
+            SharedFuturesOrderUpdate[]? received = null;
+            await tester.ValidateAsync<SharedFuturesOrderUpdate[]>(
+                (client, handler) => client.FuturesApi.SharedApi.SubscribeToFuturesOrderUpdatesAsync(new SubscribeFuturesOrderRequest(), update =>
+                {
+                    received = update.Data;
+                    handler(update);
+                }, default),
+                "SharedFuturesTriggerOrder",
+                skipUpdateValidation: true);
+
+            Assert.That(received, Is.Not.Null);
+            Assert.That(received!.Single().OrderType, Is.EqualTo(SharedOrderType.Market));
         }
     }
 }
