@@ -215,6 +215,18 @@ namespace HyperLiquid.Net.UnitTests
             Assert.That(handler.RequestBodies.Single(), Does.Contain($"\"isMarket\":{(expectedIsMarket ? "true" : "false")}"));
         }
 
+        [TestCase(1.5, "1500000")]
+        [TestCase(-2, "-2000000")]
+        public async Task UpdateIsolatedMarginSendsNtliAsUsdIntegerWithSixDecimals(decimal updateValue, string expectedNtli)
+        {
+            var handler = new RecordingHandler();
+            var client = CreateClientWithHandler(handler);
+
+            await client.FuturesApi.Trading.UpdateIsolatedMarginAsync("ETH", updateValue);
+
+            Assert.That(handler.RequestBodies.Single(), Does.Contain($"\"ntli\":{expectedNtli}"));
+        }
+
         private const string _historicalOrdersResponse = """
             [
                 { "order": { "coin": "ETH", "side": "B", "limitPx": "3000", "sz": "0", "oid": 3, "timestamp": 3000, "triggerCondition": "N/A", "isTrigger": false, "triggerPx": "0.0", "children": [], "isPositionTpsl": false, "reduceOnly": false, "orderType": "Limit", "origSz": "1", "tif": "Gtc", "cloid": null }, "status": "filled", "statusTimestamp": 3000 },
