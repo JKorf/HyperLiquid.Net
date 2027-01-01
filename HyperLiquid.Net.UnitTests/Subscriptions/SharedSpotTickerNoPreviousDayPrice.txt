@@ -1,0 +1,20 @@
+> {"subscription":{"type":"activeAssetCtx","coin":"HYPE"},"method":"subscribe"}
+< {"channel":"subscriptionResponse","data":{"method":"subscribe","subscription":{"type":"activeAssetCtx","coin":"HYPE"}}}
+= 
+{
+	"channel":"activeSpotAssetCtx",
+	"data":
+	{
+		"coin":"HYPE",
+		"ctx":
+		{
+			"prevDayPx":"0.0",
+			"dayNtlVlm":"0.0",
+			"markPx":"25.0",
+			"midPx":"25.5",
+			"circulatingSupply":"1000.0",
+			"totalSupply":"1000.0",
+			"dayBaseVlm":"0.0"
+		}
+	}
+}

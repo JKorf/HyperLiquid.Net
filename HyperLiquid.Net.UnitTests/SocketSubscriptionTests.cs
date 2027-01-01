@@ -84,5 +84,55 @@ namespace HyperLiquid.Net.UnitTests
             Assert.That(received, Is.Not.Null);
             Assert.That(received!.Single().OrderType, Is.EqualTo(SharedOrderType.Market));
         }
+
+        [Test]
+        public async Task ValidateSharedFuturesTickerUpdatesWithoutPreviousDayPrice()
+        {
+            var client = new HyperLiquidSocketClient(Options.Create(new HyperLiquidSocketOptions
+            {
+                OutputOriginalData = true,
+                Environment = HyperLiquidEnvironment.CreateCustom("UnitTest", "https://api.hyperliquid.xyz", "wss://api.hyperliquid.xyz")
+            }), new LoggerFactory());
+            var tester = new SocketSubscriptionValidator<HyperLiquidSocketClient>(client, "Subscriptions", "wss://api.hyperliquid.xyz", "data");
+
+            SharedTicker? received = null;
+            await tester.ValidateAsync<SharedTicker>(
+                (client, handler) => client.FuturesApi.SharedApi.SubscribeToTickerUpdatesAsync(new SubscribeTickerRequest(new SharedSymbol(TradingMode.PerpetualLinear, "ETH", "USDC")), update =>
+                {
+                    received = update.Data;
+                    handler(update);
+                }, default),
+                "SharedFuturesTickerNoPreviousDayPrice",
+                skipUpdateValidation: true);
+
+            Assert.That(received, Is.Not.Null);
+            Assert.That(received!.LastPrice, Is.EqualTo(3000.5m));
+            Assert.That(received.ChangePercentage, Is.Null);
+        }
+
+        [Test]
+        public async Task ValidateSharedSpotTickerUpdatesWithoutPreviousDayPrice()
+        {
+            var client = new HyperLiquidSocketClient(Options.Create(new HyperLiquidSocketOptions
+            {
+                OutputOriginalData = true,
+                Environment = HyperLiquidEnvironment.CreateCustom("UnitTest", "https://api.hyperliquid.xyz", "wss://api.hyperliquid.xyz")
+            }), new LoggerFactory());
+            var tester = new SocketSubscriptionValidator<HyperLiquidSocketClient>(client, "Subscriptions", "wss://api.hyperliquid.xyz", "data");
+
+            SharedTicker? received = null;
+            await tester.ValidateAsync<SharedTicker>(
+                (client, handler) => client.SpotApi.SharedApi.SubscribeToTickerUpdatesAsync(new SubscribeTickerRequest(new SharedSymbol(TradingMode.Spot, "HYPE", "USDC")), update =>
+                {
+                    received = update.Data;
+                    handler(update);
+                }, default),
+                "SharedSpotTickerNoPreviousDayPrice",
+                skipUpdateValidation: true);
+
+            Assert.That(received, Is.Not.Null);
+            Assert.That(received!.LastPrice, Is.EqualTo(25.5m));
+            Assert.That(received.ChangePercentage, Is.Null);
+        }
     }
 }
