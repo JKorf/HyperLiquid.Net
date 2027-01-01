@@ -93,7 +93,8 @@ namespace HyperLiquid.Net.Clients.FuturesApi
                 { "asset", symbolId.Data },
                 { "isBuy", true }
             };
-            actionParameters.Add("ntli", updateValue);
+            // ntli is an integer USD amount with 6 decimals, e.g. 1000000 for 1 USD
+            actionParameters.Add("ntli", (long)Math.Round(updateValue * 1_000_000m));
             parameters.Add("action", actionParameters);
             if (vaultAddress != null)
                 parameters.Add("vaultAddress", vaultAddress);
