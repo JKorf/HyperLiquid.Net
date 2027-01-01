@@ -35,7 +35,7 @@ namespace HyperLiquid.Net.Clients.SpotApi
                     null, 
                     null, 
                     new SharedOrderQuantity(update.Data.BaseVolume, update.Data.QuoteVolume),
-                    update.Data.MidPrice == null ? null : Math.Round((update.Data.MidPrice.Value / update.Data.PreviousDayPrice * 100 - 100) / 10, 3) * 10)
+                    (update.Data.MidPrice == null || update.Data.PreviousDayPrice == 0) ? null : Math.Round((update.Data.MidPrice.Value / update.Data.PreviousDayPrice * 100 - 100) / 10, 3) * 10)
             {
             })), ct).ConfigureAwait(false);
 
