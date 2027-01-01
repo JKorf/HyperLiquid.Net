@@ -1,0 +1,22 @@
+> {"subscription":{"type":"activeAssetCtx","coin":"ETH"},"method":"subscribe"}
+< {"channel":"subscriptionResponse","data":{"method":"subscribe","subscription":{"type":"activeAssetCtx","coin":"ETH"}}}
+= 
+{
+	"channel":"activeAssetCtx",
+	"data":
+	{
+		"coin":"ETH",
+		"ctx":
+		{
+			"funding":"0.0000125",
+			"openInterest":"0.0",
+			"prevDayPx":"0.0",
+			"dayNtlVlm":"0.0",
+			"premium":"0.0",
+			"oraclePx":"3000.0",
+			"markPx":"3000.0",
+			"midPx":"3000.5",
+			"impactPxs":["3000.0","3001.0"]
+		}
+	}
+}
