@@ -35,7 +35,7 @@ namespace HyperLiquid.Net.Clients.FuturesApi
                     null,
                     null, 
                     new SharedOrderQuantity(null, update.Data.NotionalVolume), 
-                    update.Data.MidPrice == null ? null : Math.Round((update.Data.MidPrice.Value / update.Data.PreviousDayPrice * 100 - 100) / 10, 3) * 10)
+                    (update.Data.MidPrice == null || update.Data.PreviousDayPrice == 0) ? null : Math.Round((update.Data.MidPrice.Value / update.Data.PreviousDayPrice * 100 - 100) / 10, 3) * 10)
             {
             })), ct).ConfigureAwait(false);
 
