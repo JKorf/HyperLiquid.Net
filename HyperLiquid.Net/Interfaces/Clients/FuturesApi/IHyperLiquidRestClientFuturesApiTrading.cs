@@ -46,7 +46,7 @@ namespace HyperLiquid.Net.Interfaces.Clients.FuturesApi
         /// </para>
         /// </summary>
         /// <param name="symbol">Symbol name, for example "ETH"</param>
-        /// <param name="updateValue">["<c>ntli</c>"] Change value</param>
+        /// <param name="updateValue">["<c>ntli</c>"] Amount of USD margin to add (positive) or remove (negative), for example 1.5 for 1.5 USD</param>
         /// <param name="vaultAddress">["<c>vaultAddress</c>"] Vault address</param>
         /// <param name="expireAfter">["<c>expiresAfter</c>"] Timestamp after which the request expires and is rejected by the server</param>
         /// <param name="ct">Cancellation token</param>
