@@ -173,6 +173,17 @@ namespace HyperLiquid.Net.UnitTests
 
             Assert.That(unsupported, Is.Empty);
         }
+
+        [Test]
+        public async Task CancelAfterSucceedsOnDefaultOkResponse()
+        {
+            // scheduleCancel responds with the default action response, not with order data
+            var client = CreateClientWithResponse("{\"status\":\"ok\",\"response\":{\"type\":\"default\"}}");
+
+            var result = await client.FuturesApi.Trading.CancelAfterAsync(TimeSpan.FromSeconds(30));
+
+            Assert.That(result.Success, Is.True, result.Error?.ToString());
+        }
         [TestCase(DataDirection.Ascending, 1000L)]
         [TestCase(DataDirection.Descending, 3000L)]
         public async Task GetClosedFuturesOrdersAppliesLimitAfterSortingByDirection(DataDirection direction, long expectedTimestamp)
