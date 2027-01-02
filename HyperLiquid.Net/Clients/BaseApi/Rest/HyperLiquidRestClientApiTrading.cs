@@ -685,8 +685,12 @@ namespace HyperLiquid.Net.Clients.BaseApi
             _baseClient.AddExpiresAfter(parameters, expiresAfter);
 
             var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "exchange", HyperLiquidExchange.RateLimiter.HyperLiquidRest, 1, true);
-            var result = await _baseClient.SendAsync<HyperLiquidOrderStatus[]>(request, parameters, ct).ConfigureAwait(false);
-            return result;
+            // The response is the default action response ({"status":"ok","response":{"type":"default"}}), it carries no order data
+            var result = await _baseClient.SendAuthAsync<HyperLiquidDefault>(request, parameters, ct).ConfigureAwait(false);
+            if (!result.Success)
+                return HttpResult.Fail<HyperLiquidOrderStatus[]>(result);
+
+            return HttpResult.Ok(result, Array.Empty<HyperLiquidOrderStatus>());
         }
 
         #endregion
